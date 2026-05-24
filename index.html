@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-[#FAF9F5] text-[#1C2B24]">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sercotel Planificador - Desayunos 2026</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        sercotel: {
+                            green: '#004731',
+                            sage: '#89A894',
+                            sageLight: '#E8EFEA',
+                            beige: '#F4F0EA',
+                            light: '#FAF9F5',
+                            dark: '#1C2B24'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        
+        /* Control absoluto del tamaño de la tabla para que no se deforme */
+        table { table-layout: fixed; width: 100%; }
+        td, th { overflow: hidden; }
+
+        @media print {
+            body { background: #ffffff !important; color: #000000 !important; font-size: 8pt !important; }
+            .no-print { display: none !important; }
+            .print-card { border: none !important; background: transparent !important; padding: 0 !important; margin: 0 !important; box-shadow: none !important; }
+            table { width: 100% !important; border-collapse: collapse !important; page-break-inside: avoid; }
+            th, td { border: 1px solid #999999 !important; padding: 4px 2px !important; color: #000000 !important; background: transparent !important; }
+            .print-header { display: block !important; margin-bottom: 25px; text-align: center; border-bottom: 2px solid #004731; padding-bottom: 10px; }
+        }
+        
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: #FAF9F5; }
+        ::-webkit-scrollbar-thumb { background: #CDD6D0; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #89A894; }
+        .scrollbar-none { scrollbar-width: none; }
+        .scrollbar-none::-webkit-scrollbar { display: none; }
+        .quincena-grid {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 8px;
+            width: 100%;
+            min-width: 0;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 4px 4px 8px;
+            scroll-snap-type: x proximity;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .quincena-grid::-webkit-scrollbar {
+            display: none;
+        }
+        .quincena-grid button {
+            scroll-snap-align: start;
+        }
+        .period-nav-btn:disabled {
+            cursor: default;
+            opacity: 0.28;
+        }
+        body.dark-mode { background: #101815 !important; color: #E8EFEA !important; }
+        body.dark-mode section.no-print,
+        body.dark-mode .print-card,
+        body.dark-mode .bg-white {
+            background: #17231E !important;
+            border-color: #2D463B !important;
+        }
+        body.dark-mode [class*="bg-[#FAF9F5]"] { background: #101815 !important; }
+        body.dark-mode [class*="bg-[#F7FBF8]"] { background: #13211B !important; }
+        body.dark-mode [class*="bg-[#F5F5F5]"] { background: #1E2A25 !important; }
+        body.dark-mode [class*="bg-[#EBF3ED]"] { background: #183328 !important; }
+        body.dark-mode [class*="bg-[#EEF4FB]"] { background: #172D3D !important; }
+        body.dark-mode [class*="bg-[#FFFCEB]"] { background: #382F16 !important; }
+        body.dark-mode td,
+        body.dark-mode th,
+        body.dark-mode input,
+        body.dark-mode .border-sercotel-beige {
+            border-color: #2D463B !important;
+        }
+        body.dark-mode input {
+            background: #101815 !important;
+            color: #E8EFEA !important;
+        }
+        body.dark-mode .text-sercotel-dark,
+        body.dark-mode .text-slate-600,
+        body.dark-mode .text-slate-500,
+        body.dark-mode .text-slate-400,
+        body.dark-mode [class*="text-sercotel-dark"] {
+            color: #C8D8CF !important;
+        }
+        body.dark-mode .text-sercotel-green { color: #A8D6BD !important; }
+        body.dark-mode .hover\:bg-slate-50\/40:hover,
+        body.dark-mode .hover\:bg-slate-50:hover { background: #1C2A24 !important; }
+        body.dark-mode .shadow-sm,
+        body.dark-mode .shadow-md,
+        body.dark-mode .shadow-lg,
+        body.dark-mode .shadow-2xl { box-shadow: none !important; }
+    </style>
+</head>
+<body class="h-full flex flex-col bg-[#FAF9F5] text-sercotel-dark antialiased overflow-hidden">
+
+    <div class="hidden print-header">
+        <h1 style="font-family: 'Playfair Display', serif; font-size: 20pt; font-weight: bold; margin: 0; color: #004731;">Sercotel Hotels</h1>
+        <p style="font-size: 11pt; margin: 4px 0 6px 0; color: #1C2B24; letter-spacing: 1px; text-transform: uppercase; font-weight: 500;">Planificación de Turnos - Desayunos 2026</p>
+        <p style="font-size: 9pt; font-family: 'JetBrains Mono', monospace; color: #666;" id="print-range-label">Quincena</p>
+    </div>
+
+    <header class="bg-sercotel-green text-white px-5 py-4 flex items-center justify-between shadow-md shrink-0 no-print">
+        <div class="flex items-center space-x-4">
+            <div class="flex flex-col border-l-2 border-sercotel-sage pl-3">
+                <h1 class="font-serif text-lg tracking-wide leading-none text-white">Sercotel <span class="font-normal italic text-sercotel-sage">Hotels</span></h1>
+                <p class="text-[9px] tracking-[0.2em] uppercase text-sercotel-beige mt-1 font-mono">Internal Planner // Salamanca</p>
+            </div>
+        </div>
+        <div class="flex items-center space-x-2.5">
+            <button onclick="window.print()" class="bg-white/10 hover:bg-white/20 active:scale-95 text-white border border-white/20 w-9 h-9 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all flex items-center justify-center" title="Imprimir">
+                <i class="fa-solid fa-print text-xs"></i>
+            </button>
+            <button onclick="toggleTheme()" class="bg-white/10 hover:bg-white/20 active:scale-95 text-white border border-white/20 w-9 h-9 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all flex items-center justify-center" title="Cambiar modo claro/oscuro">
+                <i class="fa-solid fa-moon text-xs" id="theme-icon"></i>
+            </button>
+            <button onclick="resetData()" class="bg-red-950/20 text-red-300 hover:bg-red-900/40 hover:text-white border border-red-800/30 w-9 h-9 rounded-lg text-[10px] font-bold uppercase transition-all" title="Restablecer Datos">
+                <i class="fa-solid fa-rotate-left"></i>
+            </button>
+        </div>
+    </header>
+
+    <section class="bg-white border-b border-sercotel-beige px-4 py-3 shrink-0 shadow-sm no-print">
+        <div class="max-w-7xl mx-auto flex min-w-0 flex-col gap-2 sm:flex-row sm:items-start sm:gap-3">
+            <div class="flex min-w-0 flex-1 items-center gap-2">
+                <button type="button" class="period-nav-btn shrink-0 rounded-lg border border-sercotel-beige bg-[#FAF9F5] px-2.5 py-2 text-sercotel-green shadow-sm transition-all hover:bg-white hover:shadow-md" onclick="scrollQuincenas(-1)" id="quincena-prev" title="Ver quincenas anteriores">
+                    <i class="fa-solid fa-chevron-left text-[10px]"></i>
+                </button>
+                <div class="quincena-grid flex-1" id="quincena-selector"></div>
+                <button type="button" class="period-nav-btn shrink-0 rounded-lg border border-sercotel-beige bg-[#FAF9F5] px-2.5 py-2 text-sercotel-green shadow-sm transition-all hover:bg-white hover:shadow-md" onclick="scrollQuincenas(1)" id="quincena-next" title="Ver quincenas siguientes">
+                    <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <main class="flex-1 overflow-hidden flex flex-col p-2 sm:p-4">
+        <div class="max-w-7xl mx-auto w-full flex-1 overflow-hidden flex flex-col">
+            <div class="bg-white border border-sercotel-beige rounded-xl sm:rounded-2xl flex-1 overflow-hidden flex flex-col shadow-sm print-card">
+                
+                <div class="px-3 sm:px-5 py-3 sm:py-4 border-b border-sercotel-beige bg-[#FAF9F5] flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between text-[10px] sm:text-xs shrink-0 no-print">
+                    <div class="flex items-center space-x-2">
+                        <i class="fa-regular fa-calendar-days text-sercotel-sage text-sm hidden sm:block"></i>
+                        <span class="text-slate-400 font-medium font-mono hidden sm:inline">FECHAS:</span>
+                        <span class="text-sercotel-green font-bold font-mono tracking-wide" id="current-range-label">--</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 font-mono" id="quincena-summary">
+                        <span class="text-sercotel-green bg-sercotel-sageLight px-2 py-1 rounded-full text-[9px] sm:text-[10px] font-bold tracking-wider" id="quincena-num">QUINCENA_01</span>
+                        <div class="flex items-center gap-2 bg-white border border-sercotel-beige rounded-lg px-2 py-1">
+                            <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">S1</span>
+                            <span class="text-sercotel-green font-bold" id="week-1-planned">0h</span>
+                            <span class="text-slate-300">/</span>
+                            <label class="sr-only" for="week-1-actual">Horas reales semana 1</label>
+                            <input id="week-1-actual" type="text" inputmode="decimal" placeholder="real" oninput="saveActualHours(0, this.value)" class="w-14 rounded-md border border-sercotel-beige bg-[#FAF9F5] px-1.5 py-0.5 text-center text-[10px] font-bold text-sercotel-dark outline-none focus:border-sercotel-green">
+                        </div>
+                        <div class="flex items-center gap-2 bg-white border border-sercotel-beige rounded-lg px-2 py-1">
+                            <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">S2</span>
+                            <span class="text-sercotel-green font-bold" id="week-2-planned">0h</span>
+                            <span class="text-slate-300">/</span>
+                            <label class="sr-only" for="week-2-actual">Horas reales semana 2</label>
+                            <input id="week-2-actual" type="text" inputmode="decimal" placeholder="real" oninput="saveActualHours(1, this.value)" class="w-14 rounded-md border border-sercotel-beige bg-[#FAF9F5] px-1.5 py-0.5 text-center text-[10px] font-bold text-sercotel-dark outline-none focus:border-sercotel-green">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex-1 overflow-auto">
+                    <table class="w-full text-left border-collapse font-mono" id="main-grid">
+                        <!-- Inyectado por JS -->
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <div id="edit-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 no-print transition-all">
+        <div class="bg-white border border-sercotel-beige rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl transition-all scale-100 transform">
+            <div class="bg-sercotel-green p-4 border-b border-sercotel-beige flex items-center justify-between">
+                <div class="flex flex-col">
+                    <span class="text-[9px] uppercase tracking-widest text-sercotel-sage font-mono font-bold">Modificación Rápida</span>
+                    <span class="text-sm font-serif text-white font-bold" id="modal-title">--</span>
+                </div>
+                <button onclick="closeModal()" class="text-white hover:text-sercotel-beige transition-all"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div class="p-5 space-y-5">
+                <div>
+                    <label class="block text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-1.5 font-sans">Entrada libre</label>
+                    <input type="text" id="modal-input" class="w-full bg-[#FAF9F5] border border-sercotel-beige rounded-xl p-3.5 text-xs text-sercotel-dark font-bold focus:outline-none focus:border-sercotel-green font-mono transition-all" placeholder="Ej: 8, 4+3, Dev festivo">
+                </div>
+                <div id="standard-shifts">
+                    <label class="block text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-2.5 font-sans">Turnos estándar</label>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <button onclick="setFastValue('8')" class="bg-[#FAF9F5] border border-sercotel-beige hover:bg-sercotel-beige/50 p-3 rounded-xl text-xs font-bold text-sercotel-dark font-sans transition-all">8 horas</button>
+                        <button onclick="setFastValue('7')" class="bg-[#FAF9F5] border border-sercotel-beige hover:bg-sercotel-beige/50 p-3 rounded-xl text-xs font-bold text-sercotel-dark font-sans transition-all">7 horas</button>
+                        <button onclick="setFastValue('5')" class="bg-[#FAF9F5] border border-sercotel-beige hover:bg-sercotel-beige/50 p-3 rounded-xl text-xs font-bold text-sercotel-dark font-sans transition-all">5 horas</button>
+                        <button onclick="setFastValue('V')" class="bg-[#EBF3ED] text-[#1E5631] border border-[#CDE1D4] hover:bg-[#D4E8DC] p-3 rounded-xl text-xs font-bold font-sans transition-all">VAC</button>
+                        <button onclick="setFastValue('L')" class="bg-[#F5F5F5] text-[#555555] border border-[#E0E0E0] hover:bg-[#EAEAEA] p-3 rounded-xl text-xs font-bold font-sans transition-all">LIBRE</button>
+                        <button onclick="setFastValue('pte')" class="bg-[#FFFCEB] text-[#A27B13] border border-[#FBEFBE] hover:bg-[#F9E9AC] p-3 rounded-xl text-xs font-bold font-sans transition-all">PTE</button>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-[#FAF9F5] p-4 border-t border-sercotel-beige flex justify-end space-x-2">
+                <button onclick="closeModal()" class="px-4 py-2.5 text-xs text-slate-500 hover:text-slate-800 transition-all font-bold">Cancelar</button>
+                <button onclick="saveModalChanges()" class="bg-sercotel-green hover:bg-emerald-900 text-white px-5 py-2.5 text-xs font-bold rounded-xl shadow-sm transition-all">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ORIGINAL_SCHEDULE = {
+            staff: ["Cristina", "Nuria", "Sonia", "Yo"],
+            quincenas: [
+                {
+                    dates: ["04/05/2026", "05/05/2026", "06/05/2026", "07/05/2026", "08/05/2026", "09/05/2026", "10/05/2026", "11/05/2026", "12/05/2026", "13/05/2026", "14/05/2026", "15/05/2026", "16/05/2026", "17/05/2026"],
+                    days: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"],
+                    grid: {
+                        "Cristina": ["8", "8", "8", "--", "--", "8", "8", "8", "8", "8", "8", "8", "L", "--"],
+                        "Nuria": ["--", "2", "5", "2", "3", "3", "3", "--", "Dev festivo", "Dev festivo", "4", "4", "7", "7"],
+                        "Sonia": ["--", "L", "--", "7", "7", "--", "--", "V", "V", "V", "V", "V", "V", "V"],
+                        "Yo": ["--", "--", "--", "--", "--", "--", "--", "pte", "2", "2", "--", "--", "5", "4"]
+                    },
+                    stats: {
+                        "Desayunos": ["16", "44", "71", "47", "51", "56", "59", "33", "47", "40", "63", "67", "73", "59"]
+                    }
+                },
+                {
+                    dates: ["18/05/2026", "19/05/2026", "20/05/2026", "21/05/2026", "22/05/2026", "23/05/2026", "24/05/2026", "25/05/2026", "26/05/2026", "27/05/2026", "28/05/2026", "29/05/2026", "30/05/2026", "31/05/2026"],
+                    days: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"],
+                    grid: {
+                        "Cristina": ["--", "--", "--", "--", "V", "V", "V", "8", "8", "8", "--", "--", "8", "8"],
+                        "Nuria": ["7", "7", "7", "4", "--", "--", "--", "V", "V", "V", "V", "V", "V", "V"],
+                        "Sonia": ["--", "4 cn", "4", "7", "7", "7", "7", "--", "2", "7", "7", "2", "Dev festivo", "--"],
+                        "Yo": ["2", "3+3", "--", "--", "2", "4", "4", "2", "--", "--", "7", "7", "2", "pte"]
+                    },
+                    stats: {
+                        "Desayunos": ["39", "36", "64", "42", "41", "69", "67", "36", "42", "110", "111", "29", "54", "25"],
+                        "Cenas": ["--", "23", "--", "--", "--", "--", "--", "--", "--", "--", "--", "--", "--", "--"]
+                    }
+                },
+                {
+                    dates: ["01/06/2026", "02/06/2026", "03/06/2026", "04/06/2026", "05/06/2026", "06/06/2026", "07/06/2026", "08/06/2026", "09/06/2026", "10/06/2026", "11/06/2026", "12/06/2026", "13/06/2026", "14/06/2026"],
+                    days: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"],
+                    grid: {
+                        "Cristina": ["8+2 cm", "8", "8+2 cm", "--", "--", "8", "8", "8", "8", "8", "8", "--", "--", "--"],
+                        "Nuria": ["4+3", "3 cn", "3 cm+30", "7+2", "7+2", "--", "pte", "pte", "pte", "pte", "3 cn", "L", "L", "--"],
+                        "Sonia": ["V", "V", "V", "V", "V", "V", "V", "--", "Dev festivo", "3 cn", "2", "7", "7", "--"],
+                        "Yo": ["4+3", "3+3 cn", "3 ds+3 cl", "4", "3+4", "3", "--", "--", "3 cn", "Dev festivo", "pte", "pte", "--", "--"]
+                    },
+                    stats: {
+                        "Desayunos": ["14", "--", "52", "--", "54", "52", "25", "--", "9", "22", "21", "5", "45", "22"],
+                        "Comidas": ["51", "--", "51", "--", "--", "--", "--", "--", "--", "--", "--", "--", "--", "--"],
+                        "Cenas": ["51", "--", "51", "--", "51", "--", "--", "--", "--", "40", "--", "--", "--", "--"]
+                    }
+                },
+                {
+                    dates: ["15/06/2026", "16/06/2026", "17/06/2026", "18/06/2026", "19/06/2026", "20/06/2026", "21/06/2026", "22/06/2026", "23/06/2026", "24/06/2026", "25/06/2026", "26/06/2026", "27/06/2026", "28/06/2026"],
+                    days: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"],
+                    grid: {
+                        "Cristina": ["8", "--", "8", "8", "8", "--", "Dev festivo", "--", "--", "V", "V", "V", "V", "V"],
+                        "Nuria": ["V", "--", "V", "V", "V", "--", "V", "V", "--", "3 cn", "--", "7", "7", "7"],
+                        "Sonia": ["--", "--", "--", "pte", "4 cn", "--", "7", "--", "7", "pte", "pte", "7+3", "--", "4"],
+                        "Yo": ["pte", "--", "pte", "--", "cn 4", "--", "2", "pte", "--", "7", "--", "cn 7 3", "--", "--"]
+                    },
+                    stats: {
+                        "Desayunos": ["--", "7", "16", "--", "2", "9", "49", "--", "7", "20", "18", "--", "14", "69"],
+                        "Cenas": ["--", "--", "--", "--", "34", "--", "--", "--", "--", "41", "--", "--", "--", "--"]
+                    }
+                },
+                {
+                    dates: ["29/06/2026", "30/06/2026", "01/07/2026", "02/07/2026", "03/07/2026", "04/07/2026", "05/07/2026", "06/07/2026", "07/07/2026", "08/07/2026", "09/07/2026", "10/07/2026", "11/07/2026", "12/07/2026"],
+                    days: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"],
+                    grid: {
+                        "Cristina": ["8", "8", "8", "--", "--", "--", "8", "8", "8", "8", "8", "8", "8", "--"],
+                        "Nuria": ["--", "--", "--", "--", "Dev festivo", "--", "--", "7", "7", "pte", "pte", "pte", "pte", "L"],
+                        "Sonia": ["V", "V", "V", "V", "V", "V", "V", "V", "V", "V", "V", "V", "V", "V"],
+                        "Yo": ["pte", "pte", "pte", "pte", "pte", "--", "--", "--", "pte", "pte", "--", "7", "--", "7"]
+                    },
+                    stats: {
+                        "Desayunos": ["7", "--", "--", "7", "--", "7", "--", "5", "5", "--", "9", "27", "--", "--"]
+                    }
+                },
+                {
+                    dates: ["13/07/2026", "14/07/2026", "15/07/2026", "16/07/2026", "17/07/2026", "18/07/2026", "19/07/2026", "20/07/2026", "21/07/2026", "22/07/2026", "23/07/2026", "24/07/2026", "25/07/2026", "26/07/2026"],
+                    days: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"],
+                    grid: {
+                        "Cristina": ["--", "--", "--", "--", "V", "V", "V", "L", "8", "8", "8", "Dev festivo", "8", "8"],
+                        "Nuria": ["7", "7", "--", "7", "pte", "pte", "--", "--", "V", "V", "V", "V", "V", "V"],
+                        "Sonia": ["--", "--", "pte", "--", "7", "7", "7", "pte", "pte", "3", "L", "7", "pte", "pte"],
+                        "Yo": ["pte", "pte", "--", "--", "Dev festivo", "pte", "7", "7", "3", "pte", "pte", "pte", "--", "--"]
+                    },
+                    stats: {
+                        "Cenas": ["--", "--", "--", "--", "--", "--", "--", "--", "--", "--", "25", "--", "--", "--"]
+                    }
+                },
+                {
+                    dates: ["27/07/2026", "28/07/2026", "29/07/2026", "30/07/2026", "31/07/2026", "01/08/2026", "02/08/2026", "03/08/2026", "04/08/2026", "05/08/2026", "06/08/2026", "07/08/2026", "08/08/2026", "09/08/2026"],
+                    days: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"],
+                    grid: {
+                        "Cristina": ["8", "8", "8", "8", "8", "--", "--", "V", "V", "V", "V", "V", "V", "V"],
+                        "Nuria": ["--", "--", "pte", "pte", "7", "7", "7", "pte", "pte", "--", "Dev festivo", "pte", "pte", "--"],
+                        "Sonia": ["pte", "pte", "Dev festivo", "--", "pte", "pte", "7", "7", "7", "7", "pte", "--", "--", "--"],
+                        "Yo": ["V", "V", "V", "V", "V", "V", "V", "L", "L", "pte", "pte", "7", "7", "7"]
+                    },
+                    stats: {}
+                },
+                {
+                    dates: ["10/08/2026", "11/08/2026", "12/08/2026", "13/08/2026", "14/08/2026", "15/08/2026", "16/08/2026", "17/08/2026", "18/08/2026", "19/08/2026", "20/08/2026", "21/08/2026", "22/08/2026", "23/08/2026"],
+                    days: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"],
+                    grid: {
+                        "Cristina": ["--", "--", "8", "8", "8", "8", "8", "8", "8", "8", "8", "8", "--", "--"],
+                        "Nuria": ["7", "7", "pte", "pte", "Dev festivo", "--", "--", "V", "V", "V", "V", "V", "V", "V"],
+                        "Sonia": ["V", "V", "V", "V", "V", "V", "V", "7", "Dev festivo", "--", "pte", "pte", "7", "--"],
+                        "Yo": ["pte", "pte", "--", "--", "pte", "pte", "pte", "pte", "pte", "pte", "pte", "--", "pte", "--"]
+                    },
+                    stats: {}
+                },
+                {
+                    dates: ["24/08/2026", "25/08/2026", "26/08/2026", "27/08/2026", "28/08/2026", "29/08/2026", "30/08/2026", "31/08/2026", "01/09/2026", "02/09/2026", "03/09/2026", "04/09/2026", "05/09/2026", "06/09/2026"],
+                    days: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"],
+                    grid: {
+                        "Cristina": ["", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+                        "Nuria": ["", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+                        "Sonia": ["", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+                        "Yo": ["", "", "", "", "", "", "", "", "", "", "", "", "", ""]
+                    },
+                    stats: {}
+                },
+                {
+                    dates: ["07/09/2026", "08/09/2026", "09/09/2026", "10/09/2026", "11/09/2026", "12/09/2026", "13/09/2026", "14/09/2026", "15/09/2026", "16/09/2026", "17/09/2026", "18/09/2026", "19/09/2026", "20/09/2026"],
+                    days: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"],
+                    grid: {
+                        "Cristina": ["", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+                        "Nuria": ["", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+                        "Sonia": ["", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+                        "Yo": ["", "", "", "", "", "", "", "", "", "", "", "", "", ""]
+                    },
+                    stats: {}
+                },
+                {
+                    dates: ["21/09/2026", "22/09/2026", "23/09/2026", "24/09/2026", "25/09/2026", "26/09/2026", "27/09/2026", "28/09/2026", "29/09/2026", "30/09/2026", "01/10/2026", "02/10/2026", "03/10/2026", "04/10/2026"],
+                    days: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"],
+                    grid: {
+                        "Cristina": ["", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+                        "Nuria": ["", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+                        "Sonia": ["", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+                        "Yo": ["", "", "", "", "", "", "", "", "", "", "", "", "", ""]
+                    },
+                    stats: {}
+                },
+                {
+                    dates: ["05/10/2026", "06/10/2026", "07/10/2026", "08/10/2026", "09/10/2026", "10/10/2026", "11/10/2026"],
+                    days: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"],
+                    grid: {
+                        "Cristina": ["", "", "", "", "", "", ""],
+                        "Nuria": ["", "", "", "", "", "", ""],
+                        "Sonia": ["", "", "", "", "", "", ""],
+                        "Yo": ["", "", "", "", "", "", ""]
+                    },
+                    stats: {}
+                }
+            ]
+        };
+
+        let currentQuincenaIndex = 0;
+        let schedule = null;
+
+        function cloneOriginalSchedule() {
+            return JSON.parse(JSON.stringify(ORIGINAL_SCHEDULE));
+        }
+
+        function isValidSchedule(data) {
+            return Boolean(
+                data &&
+                Array.isArray(data.staff) &&
+                Array.isArray(data.quincenas) &&
+                data.quincenas.length > 0 &&
+                data.quincenas.every(q =>
+                    Array.isArray(q.dates) &&
+                    Array.isArray(q.days) &&
+                    q.dates.length > 0 &&
+                    q.days.length === q.dates.length &&
+                    q.grid &&
+                    data.staff.every(person => Array.isArray(q.grid[person]) && q.grid[person].length >= q.dates.length) &&
+                    (!q.stats || typeof q.stats === 'object')
+                )
+            );
+        }
+
+        function mergeWithOriginalSchedule(savedSchedule) {
+            const original = cloneOriginalSchedule();
+            if (!isValidSchedule(savedSchedule)) return original;
+
+            original.quincenas.forEach((originalQ, index) => {
+                const savedQ = savedSchedule.quincenas[index];
+                if (!savedQ || savedQ.dates[0] !== originalQ.dates[0]) return;
+
+                original.staff.forEach(person => {
+                    if (Array.isArray(savedQ.grid[person])) {
+                        originalQ.grid[person] = originalQ.grid[person].map((value, dayIndex) =>
+                            savedQ.grid[person][dayIndex] ?? value
+                        );
+                    }
+                });
+
+                if (savedQ.stats && typeof savedQ.stats === 'object') originalQ.stats = savedQ.stats;
+                if (Array.isArray(savedQ.actualHours)) originalQ.actualHours = savedQ.actualHours;
+                if (Array.isArray(savedQ.actualDayTimes)) {
+                    originalQ.actualDayTimes = originalQ.dates.map((value, dayIndex) => savedQ.actualDayTimes[dayIndex] ?? "");
+                }
+            });
+
+            return original;
+        }
+
+        function loadSavedSchedule() {
+            const cached = localStorage.getItem('sercotel_schedule_cache');
+            if (!cached) return cloneOriginalSchedule();
+
+            try {
+                const parsed = JSON.parse(cached);
+                if (isValidSchedule(parsed)) return mergeWithOriginalSchedule(parsed);
+            } catch (error) {
+                console.warn('Caché de turnos inválida. Se restauran los datos originales.', error);
+            }
+
+            localStorage.removeItem('sercotel_schedule_cache');
+            return cloneOriginalSchedule();
+        }
+
+        function escapeHTML(value) {
+            return String(value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function ensureActualHours(q) {
+            if (!Array.isArray(q.actualHours)) q.actualHours = ["", ""];
+            if (q.actualHours.length < 2) q.actualHours = [q.actualHours[0] || "", q.actualHours[1] || ""];
+        }
+
+        function ensureActualDayTimes(q) {
+            if (!Array.isArray(q.actualDayTimes)) q.actualDayTimes = [];
+            q.actualDayTimes = q.dates.map((date, index) => q.actualDayTimes[index] || "");
+        }
+
+        function ensureStatsRows(q) {
+            if (!q.stats || typeof q.stats !== "object") q.stats = {};
+            ["Desayunos", "Comidas", "Cenas"].forEach(statKey => {
+                if (!Array.isArray(q.stats[statKey])) q.stats[statKey] = [];
+                q.stats[statKey] = q.dates.map((date, index) => q.stats[statKey][index] || "");
+            });
+        }
+
+        function applyTheme(theme) {
+            const isDark = theme === "dark";
+            document.body.classList.toggle("dark-mode", isDark);
+            document.getElementById("theme-icon").className = `fa-solid ${isDark ? "fa-sun" : "fa-moon"} text-xs`;
+        }
+
+        function toggleTheme() {
+            const nextTheme = document.body.classList.contains("dark-mode") ? "light" : "dark";
+            localStorage.setItem("sercotel_theme", nextTheme);
+            applyTheme(nextTheme);
+        }
+
+        window.onload = function() {
+            applyTheme(localStorage.getItem("sercotel_theme") || "light");
+            schedule = loadSavedSchedule();
+            renderQuincenaSelector();
+            loadQuincena(0);
+        };
+
+        const MONTH_STYLES = {
+            5: { color: '#004731', label: 'Mayo' },
+            6: { color: '#2E505E', label: 'Junio' },
+            7: { color: '#A87236', label: 'Julio' },
+            8: { color: '#8A4630', label: 'Agosto' },
+            9: { color: '#5E4B8B', label: 'Septiembre' },
+            10: { color: '#7A3E55', label: 'Octubre' }
+        };
+
+        const DAY_ABBREVIATIONS = {
+            "Lunes": "L",
+            "Martes": "M",
+            "Miércoles": "X",
+            "Jueves": "J",
+            "Viernes": "V",
+            "Sábado": "S",
+            "Domingo": "D"
+        };
+
+        function getMonthStyle(isActive) {
+            const activeStyle = isActive ? 'ring-2 ring-sercotel-green ring-offset-2 ring-offset-white shadow-lg scale-[1.02]' : 'shadow-sm hover:shadow-md hover:-translate-y-0.5';
+            return `text-white ${activeStyle}`;
+        }
+
+        function getMonthParts(dates) {
+            return dates.reduce((parts, dateStr) => {
+                const month = parseInt(dateStr.split('/')[1], 10);
+                const last = parts[parts.length - 1];
+                if (last && last.month === month) {
+                    last.count += 1;
+                } else {
+                    parts.push({ month, count: 1 });
+                }
+                return parts;
+            }, []);
+        }
+
+        function getMonthColor(month) {
+            return (MONTH_STYLES[month] || { color: '#1f2937' }).color;
+        }
+
+        function getMonthButtonBackground(dates) {
+            const parts = getMonthParts(dates);
+            if (parts.length === 1) return getMonthColor(parts[0].month);
+
+            const total = dates.length;
+            let cursor = 0;
+            const stops = [];
+            parts.forEach(part => {
+                const start = cursor;
+                const end = cursor + (part.count / total) * 100;
+                const color = getMonthColor(part.month);
+                stops.push(`${color} ${start.toFixed(2)}%`, `${color} ${end.toFixed(2)}%`);
+                cursor = end;
+            });
+            return `linear-gradient(90deg, ${stops.join(', ')})`;
+        }
+
+        function getMonthButtonTitle(q, idx) {
+            const monthText = getMonthParts(q.dates)
+                .map(part => `${MONTH_STYLES[part.month]?.label || `Mes ${part.month}`}: ${part.count} días`)
+                .join(' · ');
+            return `Quincena ${idx + 1} (${q.dates[0]} - ${q.dates[q.dates.length - 1]}) · ${monthText}`;
+        }
+
+        function renderQuincenaSelector() {
+            const container = document.getElementById('quincena-selector');
+            container.innerHTML = '';
+            
+            schedule.quincenas.forEach((q, idx) => {
+                const btn = document.createElement('button');
+                const btnStyle = getMonthStyle(idx === currentQuincenaIndex);
+                btn.className = `w-[86px] shrink-0 px-2.5 py-2 rounded-lg text-xs font-mono transition-all duration-300 flex flex-col items-center border border-white/40 font-semibold ${btnStyle}`;
+                btn.style.background = getMonthButtonBackground(q.dates);
+                btn.title = getMonthButtonTitle(q, idx);
+                if (idx === currentQuincenaIndex) btn.setAttribute('aria-current', 'true');
+                btn.onclick = () => loadQuincena(idx);
+                
+                const startStr = q.dates[0].substring(0,5);
+                const endStr = q.dates[q.dates.length - 1].substring(0,5);
+                
+                btn.innerHTML = `
+                    <span class="text-[12px] leading-none">Q${idx + 1}</span>
+                    <span class="text-[8px] opacity-85 font-sans mt-1 tracking-wider whitespace-nowrap">${startStr}-${endStr}</span>
+                `;
+                container.appendChild(btn);
+            });
+            updateQuincenaNavButtons();
+        }
+
+        function updateQuincenaNavButtons() {
+            const container = document.getElementById('quincena-selector');
+            const prevButton = document.getElementById('quincena-prev');
+            const nextButton = document.getElementById('quincena-next');
+            if (!container || !prevButton || !nextButton) return;
+
+            const maxScroll = Math.max(0, container.scrollWidth - container.clientWidth);
+            prevButton.disabled = container.scrollLeft <= 8;
+            nextButton.disabled = container.scrollLeft >= maxScroll - 8;
+        }
+
+        function scrollQuincenas(direction) {
+            const container = document.getElementById('quincena-selector');
+            if (!container) return;
+
+            const step = Math.max(120, Math.floor(container.clientWidth * 0.7));
+            container.scrollBy({ left: direction * step, behavior: 'smooth' });
+            window.setTimeout(updateQuincenaNavButtons, 260);
+        }
+
+        window.addEventListener('resize', updateQuincenaNavButtons);
+
+        function loadQuincena(index) {
+            currentQuincenaIndex = index;
+            renderQuincenaSelector();
+            
+            const q = schedule.quincenas[index];
+            ensureActualHours(q);
+            ensureActualDayTimes(q);
+            ensureStatsRows(q);
+            const dateStr = `${q.dates[0]} al ${q.dates[q.dates.length - 1]}`;
+            document.getElementById('current-range-label').innerText = dateStr.toUpperCase();
+            document.getElementById('print-range-label').innerText = `Quincena ${index + 1}: del ${dateStr}`;
+            document.getElementById('quincena-num').innerText = `QUINCENA_${String(index + 1).padStart(2, '0')}`;
+            renderHoursSummary(q);
+
+            renderGrid(q);
+            window.setTimeout(() => {
+                const activeButton = document.querySelector('#quincena-selector button[aria-current="true"]');
+                if (activeButton) activeButton.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                updateQuincenaNavButtons();
+            }, 0);
+        }
+
+        function getHoursFromValue(value) {
+            const normalized = String(value || "").trim().toLowerCase();
+            if (!normalized || normalized === "--" || normalized === "v" || normalized === "l" || normalized === "pte" || normalized.includes("dev")) {
+                return 0;
+            }
+
+            const matches = normalized.match(/\d+(?:[,.]\d+)?/g);
+            if (!matches) return 0;
+
+            return matches.reduce((total, numberText) => total + Number(numberText.replace(",", ".")), 0);
+        }
+
+        function formatHours(value) {
+            return Number.isInteger(value) ? `${value}h` : `${value.toFixed(1).replace(".", ",")}h`;
+        }
+
+        function getWeeklyHours(q, weekIndex) {
+            const start = weekIndex * 7;
+            return (q.grid.Yo || []).slice(start, start + 7).reduce((total, value) => total + getHoursFromValue(value), 0);
+        }
+
+        function renderHoursSummary(q) {
+            const week1 = getWeeklyHours(q, 0);
+            const week2 = getWeeklyHours(q, 1);
+            document.getElementById('week-1-planned').innerText = formatHours(week1);
+            document.getElementById('week-2-planned').innerText = formatHours(week2);
+            document.getElementById('week-1-actual').value = q.actualHours[0] || "";
+            document.getElementById('week-2-actual').value = q.actualHours[1] || "";
+        }
+
+        function saveActualHours(weekIndex, value) {
+            const q = schedule.quincenas[currentQuincenaIndex];
+            ensureActualHours(q);
+            q.actualHours[weekIndex] = value.trim();
+            localStorage.setItem('sercotel_schedule_cache', JSON.stringify(schedule));
+        }
+
+        function getCellClasses(value) {
+            let base = "border border-sercotel-beige p-0 align-middle cursor-pointer transition-all duration-150 bg-white ";
+            
+            if (value === "V" || value === "Vacaciones") {
+                return base + "bg-[#EBF3ED] text-[#1E5631] hover:bg-[#D4E8DC] font-bold";
+            }
+            if (value === "L" || value === "Libre") {
+                return base + "bg-[#F5F5F5] text-[#7A7A7A] hover:bg-[#EAEAEA]";
+            }
+            if (value === "pte" || value === "Pendiente") {
+                return base + "bg-[#FFFCEB] text-[#A27B13] hover:bg-[#F9E9AC] font-bold";
+            }
+            if (value && value.toLowerCase().includes("dev")) {
+                return base + "bg-[#EEF4FB] text-[#1F5497] hover:bg-[#D4E4F5] font-bold";
+            }
+            if (value === "--" || value === "") {
+                return base + "text-slate-300 hover:bg-[#FAF9F5]/80";
+            }
+            return base + "text-sercotel-dark hover:bg-slate-50 font-semibold";
+        }
+
+        function renderGrid(q) {
+            const table = document.getElementById('main-grid');
+            table.innerHTML = '';
+            const dayCount = q.dates.length;
+            const staffColumnWidth = 96;
+
+            // Bloquear ancho: 1 columna 'STAFF' + columnas de días idénticas
+            let headerHTML = `
+                <colgroup>
+                    <col style="width: ${staffColumnWidth}px;">
+                    <col span="${dayCount}" style="width: calc((100% - ${staffColumnWidth}px) / ${dayCount});">
+                </colgroup>
+                <thead>
+                    <tr class="bg-[#FAF9F5] border-b border-sercotel-beige">
+                        <th class="p-2 sm:p-3 text-sercotel-green font-bold text-left border border-sercotel-beige bg-white font-sans text-[10px] sm:text-[11px] uppercase tracking-wider">STAFF</th>
+            `;
+            
+            for (let i = 0; i < dayCount; i++) {
+                const dayLabel = DAY_ABBREVIATIONS[q.days[i]] || q.days[i];
+                headerHTML += `
+                    <th class="p-1 sm:p-2 border border-sercotel-beige text-center select-none bg-white">
+                        <div class="text-[10px] sm:text-[11px] font-bold text-sercotel-dark">${escapeHTML(dayLabel)}</div>
+                        <div class="text-[8px] sm:text-[9px] text-slate-400 mt-0.5 font-medium">${escapeHTML(q.dates[i].substring(0, 5))}</div>
+                    </th>
+                `;
+            }
+            headerHTML += `</tr></thead><tbody>`;
+
+            // Personal
+            schedule.staff.forEach(person => {
+                headerHTML += `
+                    <tr class="hover:bg-slate-50/40 h-10 sm:h-12">
+                        <td class="p-2 sm:p-3 font-sans font-semibold border border-sercotel-beige text-sercotel-green bg-white uppercase tracking-wider text-[10px] sm:text-[11px]">
+                            <div class="flex items-center justify-between">
+                                <span>${escapeHTML(person)}</span>
+                                <i class="fa-solid fa-angle-right text-[9px] text-sercotel-sage opacity-45 no-print hidden sm:inline"></i>
+                            </div>
+                        </td>
+                `;
+
+                for (let i = 0; i < dayCount; i++) {
+                    const cellVal = q.grid[person][i] ?? '--';
+                    headerHTML += `
+                        <td class="${getCellClasses(cellVal)}" onclick="openEditCell('${person}', ${i})">
+                            <div class="w-full h-full p-1 sm:p-2 flex items-center justify-center overflow-hidden">
+                                <span class="truncate block w-full text-center text-[9px] sm:text-[11px]">${escapeHTML(cellVal)}</span>
+                            </div>
+                        </td>
+                    `;
+                }
+                headerHTML += `</tr>`;
+            });
+
+            // Filas adicionales de previsiones (siempre editables)
+            const statsKeys = ["Desayunos", "Comidas", "Cenas"];
+            ensureStatsRows(q);
+            statsKeys.forEach(statKey => {
+                headerHTML += `
+                    <tr class="bg-[#FAF9F5] h-8 sm:h-10">
+                        <td class="p-2 sm:p-3 font-sans font-bold border border-sercotel-beige text-slate-500 uppercase tracking-wider text-[9px] sm:text-[10px]">
+                            ${escapeHTML(statKey)}
+                        </td>
+                `;
+                for (let i = 0; i < dayCount; i++) {
+                    const val = q.stats[statKey][i] || "";
+                    headerHTML += `
+                        <td class="border border-sercotel-beige p-0 align-middle bg-[#FAF9F5] cursor-pointer hover:bg-sercotel-sageLight transition-all" onclick="openStatCell('${statKey}', ${i})">
+                            <div class="w-full h-full p-1 flex items-center justify-center overflow-hidden">
+                                <span class="truncate block w-full text-center text-slate-600 font-bold text-[9px] sm:text-[10px]">${escapeHTML(val)}</span>
+                            </div>
+                        </td>
+                    `;
+                }
+                headerHTML += `</tr>`;
+            });
+
+            ensureActualDayTimes(q);
+            headerHTML += `
+                <tr class="bg-[#F7FBF8] h-10 sm:h-12">
+                    <td class="p-2 sm:p-3 font-sans font-bold border border-sercotel-beige text-sercotel-green uppercase tracking-wider text-[8px] sm:text-[9px]">
+                        Horas reales
+                    </td>
+            `;
+            for (let i = 0; i < dayCount; i++) {
+                const val = q.actualDayTimes[i] || "";
+                headerHTML += `
+                    <td class="border border-sercotel-beige p-0 align-middle bg-[#F7FBF8] cursor-pointer hover:bg-sercotel-sageLight transition-all" onclick="openActualDayTimeCell(${i})">
+                        <div class="w-full h-full p-1 flex items-center justify-center overflow-hidden">
+                            <span class="truncate block w-full text-center text-sercotel-green font-bold text-[8px] sm:text-[9px]">${escapeHTML(val)}</span>
+                        </div>
+                    </td>
+                `;
+            }
+            headerHTML += `</tr>`;
+
+            headerHTML += `</tbody>`;
+            table.innerHTML = headerHTML;
+        }
+
+        let selectedPerson = null;
+        let selectedDayIndex = null;
+        let selectedCellType = "grid";
+        let selectedStatKey = null;
+
+        function openEditCell(person, dayIndex) {
+            selectedPerson = person;
+            selectedDayIndex = dayIndex;
+            selectedCellType = "grid";
+            selectedStatKey = null;
+            
+            const currentVal = schedule.quincenas[currentQuincenaIndex].grid[person][dayIndex];
+            document.getElementById('modal-title').innerText = `${person.toUpperCase()} // Día ${selectedDayIndex + 1}`;
+            document.getElementById('modal-input').placeholder = "Ej: 8, 4+3, Dev festivo";
+            document.getElementById('modal-input').value = currentVal === "--" ? "" : currentVal;
+            document.getElementById('standard-shifts').classList.remove('hidden');
+            
+            document.getElementById('edit-modal').classList.remove('hidden');
+            document.getElementById('modal-input').focus();
+        }
+
+        function openActualDayTimeCell(dayIndex) {
+            selectedPerson = null;
+            selectedDayIndex = dayIndex;
+            selectedCellType = "actualDayTime";
+            selectedStatKey = null;
+
+            const q = schedule.quincenas[currentQuincenaIndex];
+            ensureActualDayTimes(q);
+            document.getElementById('modal-title').innerText = `HORAS REALES // ${q.dates[dayIndex]}`;
+            document.getElementById('modal-input').placeholder = "Ej: 07:30-15:30 · 8h";
+            document.getElementById('modal-input').value = q.actualDayTimes[dayIndex] || "";
+            document.getElementById('standard-shifts').classList.add('hidden');
+
+            document.getElementById('edit-modal').classList.remove('hidden');
+            document.getElementById('modal-input').focus();
+        }
+
+        function openStatCell(statKey, dayIndex) {
+            selectedPerson = null;
+            selectedDayIndex = dayIndex;
+            selectedCellType = "stat";
+            selectedStatKey = statKey;
+
+            const q = schedule.quincenas[currentQuincenaIndex];
+            ensureStatsRows(q);
+            document.getElementById('modal-title').innerText = `${statKey.toUpperCase()} // ${q.dates[dayIndex]}`;
+            document.getElementById('modal-input').placeholder = "Ej: 45";
+            document.getElementById('modal-input').value = q.stats[statKey][dayIndex] || "";
+            document.getElementById('standard-shifts').classList.add('hidden');
+
+            document.getElementById('edit-modal').classList.remove('hidden');
+            document.getElementById('modal-input').focus();
+        }
+
+        function closeModal() {
+            document.getElementById('edit-modal').classList.add('hidden');
+            selectedPerson = null;
+            selectedDayIndex = null;
+            selectedCellType = "grid";
+            selectedStatKey = null;
+        }
+
+        function setFastValue(val) {
+            document.getElementById('modal-input').value = val;
+            saveModalChanges();
+        }
+
+        function saveModalChanges() {
+            if (selectedDayIndex === null) return;
+            
+            let val = document.getElementById('modal-input').value.trim();
+            if (selectedCellType === "grid" && val === "") val = "--";
+
+            const q = schedule.quincenas[currentQuincenaIndex];
+            if (selectedCellType === "actualDayTime") {
+                ensureActualDayTimes(q);
+                q.actualDayTimes[selectedDayIndex] = val;
+            } else if (selectedCellType === "stat") {
+                if (!selectedStatKey) return;
+                ensureStatsRows(q);
+                q.stats[selectedStatKey][selectedDayIndex] = val;
+            } else {
+                if (selectedPerson === null) return;
+                q.grid[selectedPerson][selectedDayIndex] = val;
+            }
+            localStorage.setItem('sercotel_schedule_cache', JSON.stringify(schedule));
+
+            loadQuincena(currentQuincenaIndex);
+            closeModal();
+        }
+
+        function resetData() {
+            if (confirm("¿Restablecer los turnos originales cargados desde el PDF? Se borrarán tus cambios.")) {
+                localStorage.removeItem('sercotel_schedule_cache');
+                schedule = cloneOriginalSchedule();
+                loadQuincena(0);
+            }
+        }
+    </script>
+</body>
+</html>
